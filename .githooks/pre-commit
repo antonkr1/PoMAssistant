@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Fichiers ajoutés ou modifiés dans ce commit (ceux qui sont "staged")
+FICHIERS=$(git diff --cached --name-only --diff-filter=ACM \
+  | grep -E '^src/.*\.(js|ts|vue)$' \
+  | grep -vE '\.test\.js$' || true)
+
+if [ -z "$FICHIERS" ]; then
+  echo "Aucun fichier de code modifié, tests ignorés."
+  exit 0
+fi
+
+echo "$FICHIERS" | xargs npx vitest related --run
