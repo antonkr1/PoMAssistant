@@ -17,6 +17,7 @@ jobs:
       contents: read
     outputs:
       src: ${{ steps.filtre.outputs.src }}
+      tests: ${{ steps.filtre.outputs.tests }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -30,25 +31,37 @@ jobs:
           # Sur un push : on lance tout, sans comparer
           if [ "$EVENT" != "pull_request" ]; then
             echo "src=true" >> "$GITHUB_OUTPUT"
+            echo "tests=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           FICHIERS=$(git diff --name-only "origin/${BASE}...HEAD")
           echo "$FICHIERS"
 
+          # SonarQube : seulement si le code analysé change
           if echo "$FICHIERS" | grep -qE '^(src/|sonar-project\.properties$|\.github/workflows/)'; then
             echo "src=true" >> "$GITHUB_OUTPUT"
           else
             echo "src=false" >> "$GITHUB_OUTPUT"
-          fi 
+          fi
+
+          # Tests : sauf si TOUT est cosmétique
+          # (il reste au moins un fichier non cosmétique => true)
+          if echo "$FICHIERS" | grep -vqE '^(docs/|public/.*\.(png|jpe?g|svg|ico|webp)$|.*\.(md|css)$)'; then
+            echo "tests=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "tests=false" >> "$GITHUB_OUTPUT"
+          fi
 
   tests:
+    needs: changes
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
+      # Le scan de secrets tourne toujours, même pour une PR cosmétique
       - name: Scan sécurité (Trivy)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         with:
@@ -58,12 +71,14 @@ jobs:
           severity: "CRITICAL"
           exit-code: "1"
 
-      - name: Installer node 
+      - name: Installer node
+        if: needs.changes.outputs.tests == 'true'
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: npm
       - name: Installer les dépendances et exécuter les tests unitaires
+        if: needs.changes.outputs.tests == 'true'
         run: |
           npm ci
           npm test
