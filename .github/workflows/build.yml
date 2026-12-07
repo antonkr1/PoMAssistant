@@ -53,6 +53,7 @@ jobs:
             echo "tests=false" >> "$GITHUB_OUTPUT"
           fi
 
+          # Image : si le code ou la config de build change
           if echo "$FICHIERS" | grep -qE '(src/|public/|index\.html$|package(-lock)?\.json$|Dockerfile$|\.dockerignore$|vite\.config\.|[jt]sconfig|nginx|\.github/workflows/'; then
             echo "image=true" >> "$GITHUB_OUTPUT"
           else
