@@ -1,6 +1,6 @@
 # PoMAssistant
 
-Application web d'aide pour **Pokémon Masters EX** : suivi des duos (sync pairs) et de leur investissement, gestion des ressources, et vue d'ensemble d'une arène (équipe de joueurs), le tout dans une seule interface..
+Application web d'aide pour **Pokémon Masters EX** : suivi des duos (sync pairs) et de leur investissement, gestion des ressources, et vue d'ensemble d'une arène (équipe de joueurs), le tout dans une seule interface.
 
 > Projet de fan, non officiel. Pokémon et Pokémon Masters EX sont des marques de leurs propriétaires respectifs (Nintendo, Creatures Inc., GAME FREAK inc., DeNA). Ce projet n'est ni affilié ni approuvé par eux.
 
