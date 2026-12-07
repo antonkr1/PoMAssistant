@@ -4,9 +4,12 @@
   "baseBranchPatterns": ["dev"],
   "prConcurrentLimit": 5,
   "labels": ["dependencies"],
-  "reviewers": ["antonkr1"],
+  "timezone": "Europe/Paris",
   "schedule": ["before 6am on monday"],
   "packageRules": [
-    { "matchUpdateTypes": ["minor", "patch"], "groupName": "mises à jour non majeures" }
+    {
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin"],
+      "groupName": "mises à jour non majeures"
+    }
   ]
-
+}
