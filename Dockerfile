@@ -1,5 +1,5 @@
 # build de l'app Vue (Vite)
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 
 # ajout des dépendances avant le reste du code pour profiter du cache Docker
